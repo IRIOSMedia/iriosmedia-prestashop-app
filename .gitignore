@@ -1,0 +1,15 @@
+# Your settings and secrets
+.env
+.credentials
+admin-password.txt
+webservice-key.txt
+
+# Backups (bin/backup.sh): the database and the store's files
+backups/
+
+# The module's source and zip, fetched by bin/setup.sh and bin/update.sh
+build/
+
+.DS_Store
+.idea/
+*.iml

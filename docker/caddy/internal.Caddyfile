@@ -1,0 +1,8 @@
+# TLS_MODE=internal: HTTPS with Caddy's own certificate authority (browsers warn until you trust it). For a server
+# without a public domain, when you need HTTPS (push notifications).
+import /etc/caddy/store.caddy
+
+{$CADDY_SITES} {
+	tls internal
+	import store
+}

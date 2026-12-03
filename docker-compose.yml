@@ -1,0 +1,75 @@
+# PrestaShop test store with the IRIOS Media module. Use bin/setup.sh to install and configure it (it runs these
+# containers); the values come from .env.
+#
+#   db          MariaDB, the store's database
+#   prestashop  PrestaShop's official image (Apache and PHP). On its first start it installs PrestaShop with its sample
+#               data; bin/setup.sh does the rest
+#   caddy       the web server in front: HTTPS (TLS_MODE in .env) and the optional password protection
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-prestashop}
+      MARIADB_USER: ${DB_USER:-prestashop}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 60
+
+  prestashop:
+    image: ${PS_IMAGE:-prestashop/prestashop:9.2.1-apache}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_SERVER: db
+      DB_NAME: ${DB_NAME:-prestashop}
+      DB_USER: ${DB_USER:-prestashop}
+      DB_PASSWD: ${DB_PASSWORD}
+      DB_PREFIX: ps_
+      # First start only: PrestaShop installs itself with its sample data (an installed store is left as it is)
+      PS_INSTALL_AUTO: 1
+      PS_DOMAIN: ${PS_DOMAIN_WITH_PORT:-${SHOP_DOMAIN:?set SHOP_DOMAIN in .env}}
+      PS_ENABLE_SSL: ${PS_ENABLE_SSL:-1}
+      PS_FOLDER_ADMIN: ${ADMIN_PATH:-admin}
+      PS_FOLDER_INSTALL: install-done
+      PS_LANGUAGE: ${PS_LANGUAGE:-en}
+      PS_COUNTRY: ${PS_COUNTRY:-ES}
+      ADMIN_MAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL in .env}
+      ADMIN_PASSWD: ${ADMIN_PASSWORD_INITIAL:-}
+    volumes:
+      - prestashop:/var/www/html
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      - prestashop
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    environment:
+      CADDY_SITES: ${CADDY_SITES:-}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+      CADDY_AUTH: ${CADDY_AUTH:-auth}
+      BASIC_AUTH_USER: ${BASIC_AUTH_USER:-}
+      BASIC_AUTH_HASH: ${BASIC_AUTH_HASH:-}
+      BASIC_AUTH_OPEN_PATHS: ${BASIC_AUTH_OPEN_PATHS:-/api/* /webservice/* /irios-sw /img/*}
+    volumes:
+      - ./docker/caddy/${TLS_MODE:-letsencrypt}.Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./docker/caddy/store.caddy:/etc/caddy/store.caddy:ro
+      - ./docker/caddy/cloudflare-ips.caddy:/etc/caddy/cloudflare-ips.caddy:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  db:
+  prestashop:
+  caddy-data:
+  caddy-config:
