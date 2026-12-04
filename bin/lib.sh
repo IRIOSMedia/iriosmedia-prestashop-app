@@ -32,11 +32,6 @@ load_env() {
 
 # Values docker-compose.yml needs that follow from .env
 derive_settings() {
-    export CADDY_AUTH=auth
-    [[ -n ${BASIC_AUTH_USER:-} ]] && export CADDY_AUTH=auth-on
-    local sites="${SHOP_DOMAIN:-}"
-    [[ -n ${CLASSIC_DOMAIN:-} ]] && sites="$sites, $CLASSIC_DOMAIN"
-    export CADDY_SITES="$sites"
     export PS_ENABLE_SSL=1
     uses_https || export PS_ENABLE_SSL=0
     # PrestaShop's domain carries the port when it is not the standard one (your computer)

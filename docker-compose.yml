@@ -55,9 +55,11 @@ services:
       - "${HTTP_PORT:-80}:80"
       - "${HTTPS_PORT:-443}:443"
     environment:
-      CADDY_SITES: ${CADDY_SITES:-}
+      # Worked out here from .env, so that a plain "docker compose up" keeps them: the shops' domains, and "auth-on"
+      # (password protection) when BASIC_AUTH_USER is set
+      CADDY_SITES: ${SHOP_DOMAIN:-}${CLASSIC_DOMAIN:+, ${CLASSIC_DOMAIN}}
       ACME_EMAIL: ${ACME_EMAIL:-}
-      CADDY_AUTH: ${CADDY_AUTH:-auth}
+      CADDY_AUTH: auth${BASIC_AUTH_USER:+-on}
       BASIC_AUTH_USER: ${BASIC_AUTH_USER:-}
       BASIC_AUTH_HASH: ${BASIC_AUTH_HASH:-}
       BASIC_AUTH_OPEN_PATHS: ${BASIC_AUTH_OPEN_PATHS:-/api/* /webservice/* /irios-sw /img/*}
