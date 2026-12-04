@@ -19,7 +19,9 @@ say "Checking prerequisites"
 command -v docker >/dev/null || die "Docker is not installed (see README.md, Requirements)."
 docker compose version >/dev/null 2>&1 || die "The Docker Compose plugin is not installed (see README.md, Requirements)."
 command -v git >/dev/null || die "git is not installed."
-command -v unzip >/dev/null || die "unzip is not installed (sudo apt install unzip)."
+for tool in unzip zip rsync; do
+    command -v "$tool" >/dev/null || die "$tool is not installed (sudo apt install $tool)."
+done
 load_env
 
 [[ -n ${SHOP_DOMAIN:-} ]] || die "Set SHOP_DOMAIN in .env."

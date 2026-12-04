@@ -24,7 +24,7 @@ It is also a worked example: every step it takes to set up the module is written
 
 ## Requirements
 
-- Docker with the Compose plugin, `git` and `unzip`.
+- Docker with the Compose plugin, `git`, `unzip`, `zip` and `rsync`.
 - For a server: 2 GB of memory (4 GB with two shops) and 30 GB of disk. [docs/aws.md](docs/aws.md) goes through it on
   AWS, step by step.
 - A domain per shop pointing to the server, for HTTPS (push notifications need it).

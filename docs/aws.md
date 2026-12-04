@@ -71,7 +71,7 @@ Check them from your computer (`dig +short shop.example.com` must answer the Ela
 ```bash
 ssh -i ~/Downloads/my-key.pem ubuntu@203.0.113.10
 sudo apt-get update && sudo apt-get -y upgrade
-sudo apt-get install -y git unzip tmux
+sudo apt-get install -y git unzip zip rsync tmux
 ```
 
 **Swap**, disk space the system uses as extra memory when it runs out (required on 2 GB, a cheap safety net on 4 GB):
