@@ -20,6 +20,8 @@ It is also a worked example: every step it takes to set up the module is written
 - **HTTPS** with [Caddy](https://caddyserver.com/): Let's Encrypt certificates, behind Cloudflare, Caddy's own
   certificates, or plain HTTP on your computer.
 - **Password protection** (optional) in front of the whole store, with the paths IRIOS Media needs left open.
+- **Never indexed**: every response carries `X-Robots-Tag: noindex, nofollow` and `/robots.txt` asks crawlers to stay
+  away, with or without password protection, so the sample store never shows up in search results.
 - **Scripts** to install, update, back up and restore.
 
 ## Requirements

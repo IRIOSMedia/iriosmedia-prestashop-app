@@ -19,13 +19,21 @@
 	}
 }
 
-# The store: compression, password protection and the reverse proxy to PrestaShop's Apache. Caddy sends
+# The store: compression, password protection, no indexing and the reverse proxy to PrestaShop's Apache. Caddy sends
 # X-Forwarded-Proto (the scheme the shopper used), X-Forwarded-For and X-Forwarded-Host by itself; PrestaShop reads
 # X-Forwarded-Proto, so it builds https:// links and does not redirect in a loop.
 (store) {
 	import {$CADDY_AUTH}
 
 	encode zstd gzip
+
+	# A test store, open without a password and full of sample data: search engines must not index it. The header
+	# covers every response (pages and images); robots.txt asks crawlers not to visit at all.
+	header X-Robots-Tag "noindex, nofollow"
+	respond /robots.txt <<TXT
+		User-agent: *
+		Disallow: /
+		TXT 200
 
 	reverse_proxy prestashop:80 {
 		# The shopper's IP address (behind Cloudflare, from CF-Connecting-IP), for PrestaShop
