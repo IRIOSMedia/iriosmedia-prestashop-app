@@ -7,8 +7,8 @@
 #
 # What it does, in order: checks the prerequisites; starts the database and PrestaShop, which installs itself with its
 # sample data the first time; sets the addresses, HTTPS, friendly URLs, the languages and, with CLASSIC_DOMAIN, a
-# second shop with the Classic theme; installs the IRIOS Media module from its repository; starts Caddy. At the end of
-# the first installation, it prints the back office password, once.
+# second shop with the Classic theme; installs the IRIOS Media module from its repository and the cookie consent module
+# of this repository; starts Caddy. At the end of the first installation, it prints the back office password, once.
 set -euo pipefail
 # shellcheck source=bin/lib.sh
 source "$(dirname "$0")/lib.sh"
@@ -91,6 +91,11 @@ else
 fi
 # PrestaShop's console installs it for the default shop only: enabled in every shop
 ps_script enable-module.php iriosmedia
+
+# --- Cookie consent ------------------------------------------------------------------------------------------------------
+
+# A cookie banner that sends the shopper's choice as Google Consent Mode v2, as a real store has
+install_consent_module
 clear_cache
 
 # --- Web server ----------------------------------------------------------------------------------------------------------

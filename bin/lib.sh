@@ -115,6 +115,19 @@ copy_irios_module() {
     echo "Module $1 copied into the store."
 }
 
+# Copies the cookie consent module of this repository (modules/cookieconsent) into the store, installs it the first
+# time and enables it in every shop.
+install_consent_module() {
+    say "Cookie consent banner (Google Consent Mode v2)"
+    in_ps_root rm -rf /var/www/html/modules/cookieconsent
+    docker compose cp modules/cookieconsent prestashop:/var/www/html/modules/cookieconsent >/dev/null
+    in_ps_root chown -R www-data:www-data /var/www/html/modules/cookieconsent
+    if ! console prestashop:module list 2>/dev/null | grep -q 'cookieconsent.*installed'; then
+        console prestashop:module install cookieconsent
+    fi
+    ps_script enable-module.php cookieconsent
+}
+
 clear_cache() {
     console cache:clear --no-warmup >/dev/null 2>&1 || in_ps_root rm -rf /var/www/html/var/cache/prod /var/www/html/var/cache/dev
     in_ps_root chown -R www-data:www-data /var/www/html/var

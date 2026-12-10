@@ -17,6 +17,9 @@ It is also a worked example: every step it takes to set up the module is written
 - **Two languages**, English and Spanish by default (`LANGUAGES` in `.env`).
 - **The IRIOS Media module**, installed from its repository (the `main` branch, or a release tag), left off until you
   fill in its settings.
+- **A cookie banner with Google Consent Mode v2**, as most real stores have: the `cookieconsent` module of this
+  repository shows [CookieConsent](https://github.com/orestbida/cookieconsent) and sends the shopper's choice to
+  `dataLayer`, where the IRIOS Media module reads it. "Cookie preferences", at the bottom of every page, changes it.
 - **HTTPS** with [Caddy](https://caddyserver.com/): Let's Encrypt certificates, behind Cloudflare, Caddy's own
   certificates, or plain HTTP on your computer.
 - **Password protection** (optional) in front of the whole store, with the paths IRIOS Media needs left open.
@@ -140,8 +143,11 @@ To back up every night and keep two weeks (`crontab -e`):
 | `bin/lib.sh` | Helpers shared by the scripts |
 | `docker/caddy/` | Caddy's configuration, one file per `TLS_MODE` |
 | `docker/prestashop/configure.php` | Sets the addresses, HTTPS, languages and the second shop inside PrestaShop |
+| `docker/prestashop/enable-module.php` | Enables a module, and its hooks, in every shop |
+| `modules/cookieconsent/` | The cookie banner module: Google Consent Mode v2 default in the page head, the banner, and the consent update with the shopper's choice. It includes CookieConsent 3.3.1 (MIT, `views/js/vendor/LICENSE-cookieconsent`) |
 | `docs/` | AWS and IRIOS Media guides |
 
 ## License
 
-GPL-2.0-or-later. See [LICENSE](LICENSE).
+GPL-2.0-or-later. See [LICENSE](LICENSE). CookieConsent, in `modules/cookieconsent/views/*/vendor/`, is © Orest Bida
+under the MIT License ([its license](modules/cookieconsent/views/js/vendor/LICENSE-cookieconsent)).
